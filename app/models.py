@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 
 
-class Usuario(AbstractUser):
+class Usuario(AbstractUser):  
     ADMINISTRADOR = 1
     USUARIO = 2
 
@@ -72,3 +72,14 @@ class Tarea(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class Subtarea(models.Model):
+    titulo = models.CharField(max_length=255)
+    descripcion = models.TextField(blank=True, null=True)
+    completada = models.BooleanField(default=False)
+    tarea = models.ForeignKey(
+        Tarea, on_delete=models.CASCADE, related_name='subtareas'
+    )
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    fecha_vencimiento = models.DateField(blank=True, null=True)

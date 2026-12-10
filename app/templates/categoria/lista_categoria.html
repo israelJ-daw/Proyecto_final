@@ -24,50 +24,49 @@
         </div>
 
         <!-- BUSCADOR -->
-        <div class="card shadow-sm border-0 mb-4">
-            <div class="card-body">
+       
+            <!-- BUSCADOR -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
 
-                <form method="GET">
+                    <form onsubmit="return false;">
 
-                    <div class="row g-3 align-items-end">
+                        <div class="row g-3 align-items-end">
 
-                        <div class="col-lg-8">
+                            <div class="col-lg-10">
 
-                            <label class="form-label fw-semibold">
-                                🔍 Buscar Categoria
-                            </label>
+                                <label class="form-label fw-semibold">
+                                    🔍 Buscar Categoría
+                                </label>
 
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="buscar"
-                                placeholder="Escribe el título..."
-                                value="{{ request.GET.buscar }}">
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="buscarCategoria"
+                                    placeholder="Escribe el nombre de una categoría...">
+
+                            </div>
+
+                            <div class="col-lg-2 d-grid">
+
+                                <button
+                                    type="button"
+                                    class="btn btn-guapo2"
+                                    id="limpiarCategoria">
+
+                                    Limpiar
+
+                                </button>
+
+                            </div>
 
                         </div>
 
-                        <div class="col-lg-2 d-grid">
+                    </form>
 
-                            <button type="submit" class="btn btn-guapo">
-                                Buscar
-                            </button>
-
-                        </div>
-
-                        <div class="col-lg-2 d-grid">
-
-                            <a href="{% url 'lista_categoria' %}" class="btn btn-guapo2">
-                                Limpiar
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                </form>
-
+                </div>
             </div>
-        </div>
+
 
         {% if categorias %}
 
@@ -106,75 +105,61 @@
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody id="tablaCategorias">
 
-                    {% for categoria in categorias %}
+                        {% for categoria in categorias %}
 
-                    <tr>
+                        <tr>
 
-                        <td>
+                            <td>
+                                <div class="fw-semibold fs-6">
+                                    🏷️ {{ categoria.nombre }}
+                                </div>
+                            </td>
 
-                            <div class="fw-semibold fs-6">
-                                🏷️ {{ categoria.nombre }}
-                            </div>
+                            <td>
+                                {% if categoria.descripcion %}
+                                    {{ categoria.descripcion|truncatechars:70 }}
+                                {% else %}
+                                    <span class="text-muted fst-italic">
+                                        Sin descripción
+                                    </span>
+                                {% endif %}
+                            </td>
 
-                        </td>
-
-                        <td>
-
-                            {% if categoria.descripcion %}
-
-                                {{ categoria.descripcion|truncatechars:70 }}
-
-                            {% else %}
-
-                                <span class="text-muted fst-italic">
-                                    Sin descripción
+                            <td class="text-center">
+                                <span class="badge rounded-pill bg-light text-dark border">
+                                    {{ categoria.tareas.count }}
                                 </span>
+                            </td>
 
-                            {% endif %}
+                            <td>
+                                <div class="d-flex gap-2">
 
-                        </td>
+                                    <a href="{% url 'editar_categoria' categoria.id %}"
+                                    class="btn btn-sm btn-guapo">
+                                        ✏️ Editar
+                                    </a>
 
-                        <td class="text-center">
+                                    <button
+                                        type="button"
+                                        class="btn-eliminar"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#eliminarCategoriaModal-{{ categoria.id }}">
+                                        🗑️ Eliminar
+                                    </button>
 
-                            <span class="badge rounded-pill bg-light text-dark border">
+                                </div>
 
-                                {{ categoria.tareas.count }}
+                                {% include 'categoria/eliminar.html' with categoria=categoria %}
 
-                            </span>
+                            </td>
 
-                        </td>
+                        </tr>
 
-                        <td>
-
-                            <div class="d-flex gap-2">
-
-                                <a href="{% url 'editar_categoria' categoria.id %}"
-                                class="btn btn-sm btn-guapo">
-                                    ✏️ Editar
-                                </a>
-
-                                <button
-                                    type="button"
-                                    class="btn-eliminar"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#eliminarCategoriaModal-{{ categoria.id }}">
-                                    🗑️ Eliminar
-                                </button>
-
-                            </div>
-
-                            {% include 'categoria/eliminar.html' with categoria=categoria %}
-
-                        </td>
-
-                    </tr>
-
-                    {% endfor %}
+                        {% endfor %}
 
                     </tbody>
-
                 </table>
 
             </div>

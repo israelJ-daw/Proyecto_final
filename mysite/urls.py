@@ -23,3 +23,9 @@ urlpatterns = [
     path('',include('app.urls')),
 
 ]
+
+#Errores
+handler404 = 'app.views.error_404'
+handler403 = 'app.views.error_403'
+handler400 = 'app.views.error_400'
+handler500 = 'app.views.error_500'
