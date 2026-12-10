@@ -16,11 +16,13 @@ SECRET_KEY = os.environ.get('SECRET_KEY')
 
 DEBUG = False
 
+
 ALLOWED_HOSTS = [
     '127.0.0.1',
     '0.0.0.0',
     'localhost',
     'proyecto-beh2.onrender.com',
+    'organiza-4wa9.onrender.com',
 ]
 
 
