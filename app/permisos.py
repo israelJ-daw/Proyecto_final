@@ -22,6 +22,7 @@ def crear_grupo_usuario():
         'delete_tarea',
         'view_tarea',
 
+        # Subtareas
         'add_subtarea',
         'change_subtarea',
         'delete_subtarea',
