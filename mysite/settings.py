@@ -7,26 +7,50 @@ import os
 from pathlib import Path
 import dj_database_url
 
-# Build paths inside the project
+
+# --------------------------------------------------
+# RUTAS DEL PROYECTO
+# --------------------------------------------------
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# SECURITY
-SECRET_KEY = os.environ.get('SECRET_KEY')
+# --------------------------------------------------
+# SEGURIDAD
+# --------------------------------------------------
 
-DEBUG = False
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'clave-local-organiza-desarrollo'
+)
+
+DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 
 ALLOWED_HOSTS = [
     '127.0.0.1',
-    '0.0.0.0',
     'localhost',
-    'proyecto-beh2.onrender.com',
-    'organiza-4wa9.onrender.com',
+    '0.0.0.0',
+    '.onrender.com',
 ]
 
+RENDER_HOST = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 
-# Application definition
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.onrender.com',
+]
+
+if RENDER_HOST:
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_HOST}')
+
+
+# --------------------------------------------------
+# APLICACIONES
+# --------------------------------------------------
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -35,25 +59,34 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
     'app',
     'django_bootstrap5',
 ]
 
 
+# --------------------------------------------------
+# MIDDLEWARE
+# --------------------------------------------------
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
 ]
 
 
 ROOT_URLCONF = 'mysite.urls'
 
+
+# --------------------------------------------------
+# PLANTILLAS
+# --------------------------------------------------
 
 TEMPLATES = [
     {
@@ -75,16 +108,35 @@ TEMPLATES = [
 WSGI_APPLICATION = 'mysite.wsgi.application'
 
 
-# Database
+# --------------------------------------------------
+# BASE DE DATOS
+# --------------------------------------------------
 
-DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
-    )
-}
+DATABASE_URL = os.environ.get('DATABASE_URL')
+
+if DATABASE_URL:
+
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=True,
+        )
+    }
+
+else:
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
-# Password validation
+# --------------------------------------------------
+# VALIDACIÓN DE CONTRASEÑAS
+# --------------------------------------------------
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -102,7 +154,9 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# Internationalization
+# --------------------------------------------------
+# IDIOMA Y ZONA HORARIA
+# --------------------------------------------------
 
 LANGUAGE_CODE = 'es'
 
@@ -113,33 +167,48 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files
+# --------------------------------------------------
+# ARCHIVOS ESTÁTICOS
+# --------------------------------------------------
 
 STATIC_URL = '/static/'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 STORAGES = {
-    "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
     },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
 }
 
-# Default primary key field type
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-
-# Custom user model
+# --------------------------------------------------
+# MODELO DE USUARIO
+# --------------------------------------------------
 
 AUTH_USER_MODEL = 'app.Usuario'
 
 
-# Authentication redirects
+# --------------------------------------------------
+# REDIRECCIONES
+# --------------------------------------------------
+
+LOGIN_REDIRECT_URL = 'index'
 
 LOGOUT_REDIRECT_URL = 'index'
 
-LOGIN_REDIRECT_URL = 'index'
+
+# --------------------------------------------------
+# CONFIGURACIÓN DE PRODUCCIÓN
+# --------------------------------------------------
+
+if not DEBUG:
+
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+    SESSION_COOKIE_SECURE = True
+
+    CSRF_COOKIE_SECURE = True
