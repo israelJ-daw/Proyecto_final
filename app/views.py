@@ -8,7 +8,7 @@ from .forms import *
 from .models import *
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
-
+from .permisos import crear_grupo_usuario
 
 def index(request):
     return render(request, 'index.html', {})
@@ -17,18 +17,22 @@ def index(request):
 def registrar_usuario(request):
     if request.method == 'POST':
         formulario = RegistroForm(request.POST)
+
         if formulario.is_valid():
             user = formulario.save()
 
-            grupo, creado = Group.objects.get_or_create(name='Usuario')
+            grupo = crear_grupo_usuario()
             user.groups.add(grupo)
 
-            login(request, user)      
-            return redirect('index')   
+            login(request, user)
+
+            return redirect('index')
+
     else:
-        formulario = RegistroForm()  
+        formulario = RegistroForm()
 
     return render(request, 'registration/signup.html', {'formulario': formulario})
+
 
 
 @login_required
