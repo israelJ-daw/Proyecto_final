@@ -133,26 +133,30 @@ def editar_tarea (request, id_tarea):
 
 
 #Proyecto
-
 @login_required
 @permission_required('app.add_proyecto')
 def crear_proyecto(request):
+
     if request.method == 'POST':
         formulario = ProyectoForm(request.POST)
+
         if formulario.is_valid():
             proyecto = Proyecto.objects.create(
-                nombre = formulario.cleaned_data.get('nombre'),
-                descripcion = formulario.cleaned_data.get('descripcion'),
-                fecha_fin = formulario.cleaned_data.get('fecha_fin'),
-                usuario_id = request.user.id
+                nombre=formulario.cleaned_data.get('nombre'),
+                descripcion=formulario.cleaned_data.get('descripcion'),
+                fecha_fin=formulario.cleaned_data.get('fecha_fin'),
+                usuario_id=request.user.id
             )
+
             proyecto.save()
             messages.success(request, "Proyecto creado perfectamente")
-            return redirect ('lista_proyecto')
+            return redirect('lista_proyecto')
+
     else:
         formulario = ProyectoForm()
-    return render (request, 'proyecto/crear_proyecto.html', {'formulario': formulario})
 
+    return render(request, 'crear_proyecto.html', {
+        'formulario': formulario})
 @login_required
 def listar_proyecto(request):
     proyecto = Proyecto.objects.filter(usuario_id = request.user.id)

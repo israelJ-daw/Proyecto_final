@@ -71,7 +71,7 @@ class SubtareaForm(forms.ModelForm):
 
     class Meta:
         model = Subtarea
-        fields = ['titulo', 'descripcion', 'fecha_vencimiento', 'completada']
+        fields = ['titulo', 'descripcion', 'fecha_vencimiento']
         widgets = {
             'titulo': forms.TextInput(attrs={'class': 'form-control'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
@@ -79,7 +79,6 @@ class SubtareaForm(forms.ModelForm):
                 'type': 'date',
                 'class': 'form-control'
             }),
-            'completada': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
     def clean_fecha_vencimiento(self):
