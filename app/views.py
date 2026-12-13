@@ -291,7 +291,6 @@ def crear_subtarea(request, id_tarea):
                 titulo=formulario.cleaned_data.get("titulo"),
                 descripcion=formulario.cleaned_data.get("descripcion"),
                 fecha_vencimiento=formulario.cleaned_data.get("fecha_vencimiento"),
-                completada=formulario.cleaned_data.get("completada"),
                 tarea=tarea
             )
             messages.success(request, "Subtarea creada correctamente")
