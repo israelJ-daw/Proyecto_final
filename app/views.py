@@ -155,8 +155,9 @@ def crear_proyecto(request):
     else:
         formulario = ProyectoForm()
 
-    return render(request, 'crear_proyecto.html', {
+    return render(request, 'proyecto/crear_proyecto.html', {
         'formulario': formulario})
+
 @login_required
 def listar_proyecto(request):
     proyecto = Proyecto.objects.filter(usuario_id = request.user.id)
