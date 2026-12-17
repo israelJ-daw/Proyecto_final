@@ -159,6 +159,7 @@ def crear_proyecto(request):
         'formulario': formulario})
 
 @login_required
+@permission_required('app.view_proyecto')
 def listar_proyecto(request):
     proyecto = Proyecto.objects.filter(usuario_id = request.user.id)
     buscar = request.GET.get("buscar")
@@ -166,8 +167,6 @@ def listar_proyecto(request):
         proyecto = proyecto.filter(nombre__icontains = buscar)
 
     return render (request, 'proyecto/listar_proyecto.html', {'proyectos' : proyecto})   
-
-
 
 
 @login_required
@@ -509,6 +508,7 @@ def buscar_subtarea(request, id_tarea):
     return JsonResponse(resultados, safe=False)
 
 @login_required
+@permission_required('app.view_proyecto')
 def buscar_proyecto(request):
 
     buscar = request.GET.get("buscar")
@@ -536,6 +536,7 @@ def buscar_proyecto(request):
 
 
 @login_required
+@permission_required('app.view_categoria')
 def buscar_categoria(request):
 
     buscar = request.GET.get("buscar", "").strip()
@@ -557,7 +558,6 @@ def buscar_categoria(request):
         })
 
     return JsonResponse(datos, safe=False)
-
 
 
 @login_required
